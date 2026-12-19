@@ -1,0 +1,6 @@
+2026/08/12-09:52:23.381 123063 Reusing MANIFEST /Users/mac/Desktop/W3/Pure Audio/apps/api/.wwebjs_auth/session/Default/Local Storage/leveldb/MANIFEST-000001
+2026/08/12-09:52:23.388 123063 Recovering log #3
+2026/08/12-09:52:23.389 123063 Reusing old log /Users/mac/Desktop/W3/Pure Audio/apps/api/.wwebjs_auth/session/Default/Local Storage/leveldb/000003.log 
+2026/08/12-09:54:28.172 123066 Level-0 table #5: started
+2026/08/12-09:54:28.176 123066 Level-0 table #5: 18792 bytes OK
+2026/08/12-09:54:28.180 123066 Delete type=0 #3

@@ -1,0 +1,31 @@
+{
+  "name": "audio-drop",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:mobile": "npm --workspace apps/mobile run start",
+    "dev:api": "npm --workspace apps/api run dev",
+    "build": "npm --workspaces --if-present run build",
+    "typecheck": "npm --workspaces --if-present run typecheck",
+    "lint": "npm --workspaces --if-present run lint",
+    "push": "bash deploy_vps.sh",
+    "deploy": "bash deploy_vps.sh"
+  },
+  "overrides": {
+    "@types/react": "19.1.17",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-native": "0.81.5"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.17",
+    "puppeteer-core": "^25.4.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "typescript": "^5.5.4"
+  }
+}

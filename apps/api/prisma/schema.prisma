@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SubscriptionTier {
+  free
+  premium
+}
+
+enum SubscriptionStatus {
+  active
+  inactive
+  past_due
+  cancelled
+}
+
+enum WhatsAppConnectionStatus {
+  not_connected
+  pending
+  connected
+  failed
+}
+
+enum ConversionStatus {
+  queued
+  processing
+  completed
+  failed
+}
+
+enum SendStatus {
+  not_sent
+  sending
+  sent
+  failed
+}
+
+enum PaymentStatus {
+  initialized
+  success
+  failed
+  underpaid
+  overpaid
+}
+
+model User {
+  id                 String             @id @default(cuid())
+  phone              String             @unique
+  email              String?            @unique
+  passwordHash       String?
+  role               String             @default("customer")
+  displayName        String?
+  subscriptionTier   SubscriptionTier   @default(free)
+  subscriptionStatus SubscriptionStatus @default(inactive)
+  dailyUsageCount    Int                @default(0)
+  usageResetAt       DateTime
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  whatsappAccount WhatsAppAccount?
+  conversions     Conversion[]
+  payments        Payment[]
+  otpCodes        OtpCode[]
+}
+
+model SystemConfig {
+  id                    String   @id @default("default")
+  freeDailyLimit        Int      @default(5)
+  freeMaxDurationSeconds Int      @default(300)
+  freeMaxFileSizeBytes   BigInt   @default(104857600)
+  proMaxDurationSeconds  Int      @default(7200)
+  proMaxFileSizeBytes    BigInt   @default(524288000)
+  paymentGateways        Json?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model WhatsAppAccount {
+  id                   String                   @id @default(cuid())
+  userId               String                   @unique
+  wabaId               String?
+  phoneNumberId        String?
+  businessId           String?
+  status               WhatsAppConnectionStatus @default(not_connected)
+  accessTokenEncrypted String?
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Conversion {
+  id                String           @id @default(cuid())
+  userId            String
+  fileName          String
+  sourceVideoUrl    String
+  outputAudioUrl    String?
+  durationSeconds   Int
+  status            ConversionStatus @default(queued)
+  sendStatus        SendStatus       @default(not_sent)
+  providerMessageId String?
+  errorMessage      String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  userId    String
+  amount    Int
+  currency  String
+  reference String        @unique
+  status    PaymentStatus @default(initialized)
+  provider  String        @default("kora")
+  metadata  Json?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model OtpCode {
+  id           String    @id @default(cuid())
+  userId       String?
+  phone        String
+  codeHash     String
+  expiresAt    DateTime
+  consumedAt   DateTime?
+  attemptCount Int       @default(0)
+  createdAt    DateTime  @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([phone, expiresAt])
+}

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+if [ "$1" = "push" ] || [ "$1" = "deploy" ]; then
+  bash "$(dirname "$0")/deploy_vps.sh"
+else
+  echo "AudioDrop CLI Helper"
+  echo "Usage: ./audiodrop push"
+fi

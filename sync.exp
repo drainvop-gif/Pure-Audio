@@ -1,0 +1,10 @@
+set timeout 180
+spawn rsync -avz --exclude="node_modules" --exclude=".git" -e "ssh -o StrictHostKeyChecking=no" ./ root@147.93.86.146:/var/www/audiodrop/
+expect "*password*"
+send "Remixbrown18@\r"
+expect eof
+
+spawn ssh -o StrictHostKeyChecking=no root@147.93.86.146 "systemctl reload nginx && pm2 reload all"
+expect "*password*"
+send "Remixbrown18@\r"
+expect eof
